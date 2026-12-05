@@ -13,6 +13,18 @@ export default tseslint.config(
   ...tseslint.configs.recommended,
   ...pluginVue.configs['flat/recommended'],
   {
+    // Vue SFCs need the TypeScript parser inside <script lang="ts">; the Vue
+    // flat config only wires the template parser.
+    files: ['**/*.vue'],
+    languageOptions: {
+      parserOptions: {
+        parser: tseslint.parser,
+        ecmaVersion: 'latest',
+        sourceType: 'module',
+      },
+    },
+  },
+  {
     languageOptions: {
       globals: {
         ...globals.browser,

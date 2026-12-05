@@ -25,7 +25,10 @@
     "test": "npm run test -w backend && npm run test -w frontend",
     "test:cov": "npm run test:cov -w backend && npm run test:cov -w frontend",
     "format": "prettier --write \"{backend,frontend}/**/*.{ts,vue,json,md}\" \"*.md\"",
-    "check:env": "npm run check:env -w backend"
+    "check:env": "npm run check:env -w backend",
+    "seed": "npm run seed -w backend",
+    "verify:bookings": "npm run verify:bookings -w backend",
+    "dev:local": "npm run dev:local -w backend"
   },
   "devDependencies": {
     "npm-run-all2": "^9.1.0",
