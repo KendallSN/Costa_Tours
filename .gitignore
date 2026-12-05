@@ -1,0 +1,48 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build output
+dist/
+build/
+*.tsbuildinfo
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Test output
+coverage/
+.nyc_output/
+*.lcov
+
+# Caches
+.cache/
+.vite/
+.eslintcache
+.tsbuildinfo
+.tmp/
+
+# Logs
+*.log
+npm-debug.log*
+logs/
+
+# Editors / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Tooling generated
+.atl/
+.vitest/
+playwright-report/
+test-results/
