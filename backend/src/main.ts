@@ -1,7 +1,10 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import type { NextFunction, Request, Response } from 'express';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
@@ -69,6 +72,32 @@ async function bootstrap(): Promise<void> {
   SwaggerModule.setup(DOCS_PATH, app, SwaggerModule.createDocument(app, swaggerConfig), {
     swaggerOptions: { persistAuthorization: true },
   });
+
+  // Single-deploy mode: serve the built frontend (frontend/dist) from the same
+  // process when it exists. API/docs keep their /api prefix and are never caught.
+  const webDist = [
+    join(__dirname, '..', '..', 'frontend', 'dist'),
+    join(__dirname, '..', '..', '..', 'frontend', 'dist'),
+    join(process.cwd(), '..', 'frontend', 'dist'),
+    join(process.cwd(), 'frontend', 'dist'),
+  ].find((candidate) => existsSync(join(candidate, 'index.html')));
+
+  if (webDist) {
+    app.useStaticAssets(webDist, { index: false, fallthrough: true });
+    app.use((req: Request, res: Response, next: NextFunction) => {
+      if ((req.method !== 'GET' && req.method !== 'HEAD') || req.path.startsWith('/api')) {
+        return next();
+      }
+      // Let missing static assets 404; only SPA routes fall back to index.html.
+      if (req.path.includes('.')) {
+        return next();
+      }
+      return res.sendFile(join(webDist, 'index.html'));
+    });
+    logger.log(`Serving frontend SPA from ${webDist}`);
+  } else {
+    logger.log('Frontend dist not found; running as API-only.');
+  }
 
   app.get(DatabaseStatusService).logStartupState();
 
