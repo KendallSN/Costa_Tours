@@ -14,6 +14,36 @@ body {
   margin: 0;
 }
 
+/* Shared hover accent: the same warm orange used by the navbar. */
+:root {
+  --pv-hover: #eab308;
+  --pv-hover-ink: #b45309;
+}
+
+/* Interactive cards get an orange ring on hover. */
+.tour-card,
+.destination-card,
+.perk-card,
+.admin-card {
+  transition:
+    box-shadow 0.18s ease,
+    border-color 0.18s ease;
+}
+.tour-card:hover,
+.destination-card:hover,
+.perk-card:hover,
+.admin-card:hover {
+  box-shadow: 0 0 0 2px var(--pv-hover) !important;
+}
+
+/* Outlined buttons outline in orange, text buttons tint on hover. */
+.v-btn--variant-outlined:hover {
+  border-color: var(--pv-hover) !important;
+}
+.v-btn--variant-text:hover {
+  color: var(--pv-hover-ink) !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

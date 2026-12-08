@@ -24,6 +24,7 @@
 | 10 | Cloudflare Turnstile | Captcha invisible en el formulario de reserva | Recomendado | Gratis | `TURNSTILE_SECRET_KEY` + `VITE_TURNSTILE_SITE_KEY` | Panel de Cloudflare |
 | 11 | Dominio propio | URL memorable y correo sin advertencias | Opcional | ~10–15 USD/año | Actualiza `FRONTEND_URL`, `CORS_ORIGIN`, `MAIL_FROM` | Registrador + DNS |
 | 12 | UptimeRobot / Sentry | Evitar el cold start y capturar errores | Opcional | Gratis | `SENTRY_DSN` | Paneles respectivos |
+| 13 | Cloudinary | Almacenar las fotos de cada tour (subir/quitar desde el panel admin) | No | Gratis (plan demo) | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Cloudinary Console |
 | 13 | Imágenes | Reemplazo de placeholders | No | — | — | `frontend/public/images/` |
 
 ## 2. Variables del backend
@@ -59,6 +60,9 @@ producción. Validas con `npm run check:env`.
 | `TURNSTILE_SECRET_KEY` | `TU_TURNSTILE_SECRET_AQUI` | No | Sin captcha; el resto del anti-abuso sigue activo | Cloudflare Turnstile |
 | `SENTRY_DSN` | (vacío) | No | Sin reporte de errores | Sentry |
 | `LOG_LEVEL` | `info` | No | `info` | Manual |
+| `CLOUDINARY_CLOUD_NAME` | `mi-cloud` | Para subir fotos de tours | La subida de imágenes responde 503 con instrucciones | Cloudinary Console → Dashboard |
+| `CLOUDINARY_API_KEY` | `123456789012345` | Para subir fotos de tours | Igual que arriba | Cloudinary Console → Dashboard |
+| `CLOUDINARY_API_SECRET` | (secreto) | Para subir/borrar fotos | Igual que arriba. **Nunca** va al frontend | Cloudinary Console → Dashboard |
 
 ## 3. Variables del frontend
 
@@ -94,3 +98,18 @@ npm run check:env          # dice exactamente qué falta y dónde conseguirlo
 curl http://localhost:3001/api/v1/health
 curl http://localhost:3001/api/v1/health/integrations
 ```
+
+## 6. Cloudinary (fotos de tours)
+
+Las fotos del catálogo viven en Cloudinary, no en el repositorio. Con las tres
+variables configuradas en `backend/.env`, un administrador puede subir una
+imagen desde **/admin** (o con `POST /api/v1/tours/:id/images`) y quitarla con
+`DELETE /api/v1/tours/:id/images?publicId=...`; al quitarla también se borra el
+asset remoto. El backend guarda la URL y el `public_id` juntos en el tour.
+
+Sin credenciales la app funciona igual: los tours sin fotos propias muestran la
+imagen de categoría incluida en `frontend/public` como respaldo, y un intento de
+subida responde `503` indicando qué variables faltan.
+
+Para obtenerlas: Cloudinary Console → **Dashboard** → *Cloud name*, *API Key* y
+*API Secret*. No expongas el secreto en el frontend ni en `VITE_*`.

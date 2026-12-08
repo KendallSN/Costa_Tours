@@ -111,8 +111,8 @@ onMounted(() => void load());
 </script>
 
 <template>
-  <v-container class="py-6">
-    <v-btn variant="text" prepend-icon="mdi-arrow-left" :to="`/tours/${slug}`" class="mb-4">
+  <v-container class="pt-14 pb-6">
+    <v-btn variant="text" prepend-icon="mdi-arrow-left" :to="`/tours/${slug}`" class="mb-4 font-weight-bold">
       Volver al tour
     </v-btn>
 
@@ -124,7 +124,7 @@ onMounted(() => void load());
 
     <v-row v-else-if="tour">
       <v-col cols="12" md="7">
-        <h1 class="text-h5 font-weight-bold mb-4">Confirmar reserva</h1>
+        <h1 class="text-h5 font-weight-bold mb-4 booking-title">Confirmar reserva</h1>
 
         <v-card class="pa-2 mb-4" variant="outlined">
           <div class="d-flex align-center ga-4 pa-2">
@@ -173,7 +173,7 @@ onMounted(() => void load());
         </v-card>
 
         <v-card class="pa-4 mb-4">
-          <div class="font-weight-bold mb-2">Datos de contacto</div>
+          <div class="font-weight-bold mb-2 text-primary">Datos de contacto</div>
           <v-text-field
             v-model="form.contactEmail"
             label="Correo electrónico"
@@ -184,7 +184,7 @@ onMounted(() => void load());
             hide-details
           />
 
-          <div class="font-weight-bold mt-4 mb-2">Viajeros</div>
+          <div class="font-weight-bold mt-4 mb-2 text-primary">Viajeros</div>
           <v-text-field
             v-for="(_, index) in form.travelers"
             :key="index"
@@ -198,8 +198,8 @@ onMounted(() => void load());
         </v-card>
 
         <v-card class="pa-4">
-          <div class="font-weight-bold mb-2">Pago simulado</div>
-          <v-alert type="info" variant="tonal" density="compact" class="mb-3">
+          <div class="font-weight-bold mb-2 text-primary">Pago simulado</div>
+          <v-alert type="warning" variant="tonal" density="compact" class="mb-3">
             Solo se acepta la tarjeta de prueba terminada en <strong>4242</strong>.
           </v-alert>
           <v-text-field
@@ -215,8 +215,8 @@ onMounted(() => void load());
       </v-col>
 
       <v-col cols="12" md="5">
-        <v-card class="pa-4 sticky-card" elevation="3">
-          <div class="text-h6 font-weight-bold mb-3">Resumen</div>
+        <v-card class="pa-4 sticky-card summary-card" elevation="3">
+          <div class="text-h6 font-weight-bold mb-3 text-primary">Resumen</div>
           <div class="d-flex justify-space-between text-body-2 mb-2">
             <span class="text-medium-emphasis">Precio por persona</span>
             <span>${{ tour.priceUsd }}</span>
@@ -232,7 +232,7 @@ onMounted(() => void load());
           <v-divider class="my-3" />
           <div class="d-flex justify-space-between text-h6 font-weight-bold mb-4">
             <span>Total</span>
-            <span class="text-primary">${{ total }}</span>
+            <span class="summary-total">${{ total }}</span>
           </div>
           <v-btn
             color="primary"
@@ -262,5 +262,23 @@ onMounted(() => void load());
 .sticky-card {
   position: sticky;
   top: 88px;
+}
+.booking-title {
+  color: #0b6b4b;
+}
+.booking-title::after {
+  content: '';
+  display: block;
+  width: 56px;
+  height: 4px;
+  margin-top: 8px;
+  border-radius: 2px;
+  background: #eab308;
+}
+.summary-card {
+  border-top: 4px solid #eab308;
+}
+.summary-total {
+  color: #c2410c;
 }
 </style>

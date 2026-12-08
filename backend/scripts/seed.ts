@@ -129,11 +129,13 @@ async function main(): Promise<void> {
   }
 
   // Tours: upsert by slug. Content fields are refreshed on every run.
+  // `images` is only written on insert: gallery photos are managed by the
+  // admin panel (Cloudinary) and a re-seed must not wipe them.
   for (const tour of DEMO_TOURS) {
-    const { slug, ...content } = tour;
+    const { slug, images, ...content } = tour;
     const result = await TourModel.updateOne(
       { slug },
-      { $set: content, $setOnInsert: { createdAt: new Date() } },
+      { $set: content, $setOnInsert: { createdAt: new Date(), images } },
       { upsert: true, timestamps: false },
     );
     track(result, 'toursCreated', 'toursUpdated', stats);

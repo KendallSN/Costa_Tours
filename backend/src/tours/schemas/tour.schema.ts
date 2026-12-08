@@ -80,6 +80,13 @@ export class Tour {
   @Prop({ type: [String], default: [] })
   images: string[];
 
+  /**
+   * Cloudinary public ids, parallel to `images` for photos uploaded through the
+   * API. External URLs (added by hand) simply have no entry here.
+   */
+  @Prop({ type: [String], default: [] })
+  imagePublicIds: string[];
+
   @Prop({ type: [ItineraryItemSchema], default: [] })
   itinerary: ItineraryItem[];
 

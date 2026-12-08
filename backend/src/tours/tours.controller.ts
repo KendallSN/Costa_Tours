@@ -1,7 +1,21 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+  UploadedFile,
+  UseInterceptors,
+} from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { ApiBody, ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Public } from '../auth/decorators/public.decorator';
 import { Roles } from '../auth/decorators/roles.decorator';
+import { tourImageMulterOptions } from '../uploads/tour-image-upload';
 import { DeparturesService } from './departures.service';
 import { CreateDepartureDto } from './dto/create-departure.dto';
 import { CreateTourDto } from './dto/create-tour.dto';
@@ -54,6 +68,36 @@ export class ToursController {
   @ApiOperation({ summary: 'Duplica un tour como borrador inactivo' })
   duplicate(@Param('id') id: string) {
     return this.tours.duplicate(id);
+  }
+
+  @Roles('admin')
+  @Post(':id/images')
+  @ApiOperation({ summary: 'Sube una imagen a Cloudinary y la agrega a la galería del tour' })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['file'],
+      properties: { file: { type: 'string', format: 'binary' } },
+    },
+  })
+  @UseInterceptors(FileInterceptor('file', tourImageMulterOptions))
+  uploadImage(@Param('id') id: string, @UploadedFile() file?: Express.Multer.File) {
+    if (!file) {
+      throw new BadRequestException('Adjunta la imagen en el campo "file".');
+    }
+    return this.tours.addImage(id, file);
+  }
+
+  @Roles('admin')
+  @Delete(':id/images')
+  @ApiOperation({ summary: 'Quita una imagen del tour y la elimina de Cloudinary' })
+  removeImage(
+    @Param('id') id: string,
+    @Query('publicId') publicId?: string,
+    @Query('url') url?: string,
+  ) {
+    return this.tours.removeImage(id, { publicId, url });
   }
 
   @Roles('admin')

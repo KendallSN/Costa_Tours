@@ -46,21 +46,30 @@ async function lookup(): Promise<void> {
 </script>
 
 <template>
-  <v-container class="py-8" max-width="760">
+  <v-container class="pt-14 pb-8" max-width="760">
     <v-alert v-if="error" type="error" variant="tonal" class="mb-4">{{ error }}</v-alert>
 
-    <v-card v-if="booking" class="pa-6 text-center">
+    <v-card
+      v-if="booking"
+      class="pa-6 text-center mx-auto confirm-card"
+      :style="{ borderTopColor: isConfirmed ? '#15803d' : '#c2410c' }"
+    >
       <v-avatar :color="isConfirmed ? 'success' : 'warning'" size="72" class="mb-4">
         <v-icon :icon="isConfirmed ? 'mdi-check' : 'mdi-close'" size="40" color="white" />
       </v-avatar>
-      <h1 class="text-h5 font-weight-bold mb-1">
+      <h1
+        class="text-h5 font-weight-bold mb-1"
+        :class="isConfirmed ? 'text-primary' : 'text-warning'"
+      >
         {{ isConfirmed ? '¡Reserva confirmada!' : 'Reserva cancelada' }}
       </h1>
       <p class="text-medium-emphasis mb-6">
         Guarda tu código para consultar la reserva cuando quieras.
       </p>
 
-      <v-sheet class="d-inline-flex align-center ga-2 px-6 py-3 rounded-lg bg-primary text-white mb-6">
+      <v-sheet
+        class="d-inline-flex align-center ga-2 px-6 py-3 rounded-lg bg-primary text-white mb-6 code-sheet"
+      >
         <span class="text-caption">Código</span>
         <span class="text-h5 font-weight-bold letter-spaced">{{ booking.code }}</span>
       </v-sheet>
@@ -81,27 +90,36 @@ async function lookup(): Promise<void> {
           </tr>
           <tr>
             <td class="text-medium-emphasis">Total</td>
-            <td class="text-end font-weight-bold">${{ booking.totalUsd }}</td>
+            <td class="text-end font-weight-bold summary-total">${{ booking.totalUsd }}</td>
           </tr>
           <tr>
             <td class="text-medium-emphasis">Estado</td>
-            <td class="text-end text-capitalize">{{ booking.status }}</td>
+            <td class="text-end">
+              <v-chip
+                :color="isConfirmed ? 'success' : 'warning'"
+                size="small"
+                variant="flat"
+                class="text-capitalize"
+              >
+                {{ booking.status }}
+              </v-chip>
+            </td>
           </tr>
         </tbody>
       </v-table>
 
-      <v-alert type="info" variant="tonal" density="compact" class="text-start">
+      <v-alert type="warning" variant="tonal" density="compact" class="text-start">
         Pago simulado con la tarjeta •••• {{ booking.payment.last4 }}. No se realizó ningún cargo.
       </v-alert>
 
       <div class="d-flex flex-wrap justify-center ga-3 mt-6">
         <v-btn to="/tours" color="primary" variant="flat">Explorar más tours</v-btn>
-        <v-btn to="/mis-reservas" variant="outlined" color="primary">Mis reservas</v-btn>
+        <v-btn to="/mis-reservas" variant="outlined" color="warning">Mis reservas</v-btn>
       </div>
     </v-card>
 
-    <v-card v-else class="pa-6" max-width="480">
-      <h1 class="text-h6 font-weight-bold mb-2">Consultar reserva</h1>
+    <v-card v-else class="pa-6 mx-auto" max-width="480">
+      <h1 class="text-h6 font-weight-bold mb-2 text-primary">Consultar reserva</h1>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Ingresa el correo con el que hiciste la reserva <strong>{{ code }}</strong>.
       </p>
@@ -122,5 +140,15 @@ async function lookup(): Promise<void> {
 <style scoped>
 .letter-spaced {
   letter-spacing: 0.08em;
+}
+.confirm-card {
+  max-width: 640px;
+  border-top: 4px solid;
+}
+.code-sheet {
+  border: 2px solid #eab308;
+}
+.summary-total {
+  color: #c2410c;
 }
 </style>

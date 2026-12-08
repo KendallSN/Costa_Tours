@@ -73,11 +73,7 @@ export const DEMO_TOURS: readonly TourSeed[] = [
     durationHours: 4,
     priceUsd: 65,
     maxCapacity: 16,
-    images: [
-      '/images/placeholders/tour-01.jpg',
-      '/images/placeholders/tour-01-gallery-1.jpg',
-      '/images/placeholders/tour-01-gallery-2.jpg',
-    ],
+    images: [],
     itinerary: [
       { time: '07:00', title: 'Recepción en Santa Elena', description: 'Encuentro con el guía y breve charla de seguridad.' },
       { time: '08:00', title: 'Puentes colgantes', description: 'Recorrido por los puentes suspendidos sobre el dosel del bosque.' },
@@ -101,11 +97,7 @@ export const DEMO_TOURS: readonly TourSeed[] = [
     durationHours: 5,
     priceUsd: 55,
     maxCapacity: 20,
-    images: [
-      '/images/placeholders/tour-02.jpg',
-      '/images/placeholders/tour-02-gallery-1.jpg',
-      '/images/placeholders/tour-02-gallery-2.jpg',
-    ],
+    images: [],
     itinerary: [
       { time: '07:30', title: 'Entrada al parque', description: 'Registro en la entrada principal de Manuel Antonio.' },
       { time: '08:00', title: 'Sendero y fauna', description: 'Caminata con telescopio para observar monos y perezosos.' },
@@ -129,11 +121,7 @@ export const DEMO_TOURS: readonly TourSeed[] = [
     durationHours: 6,
     priceUsd: 85,
     maxCapacity: 14,
-    images: [
-      '/images/placeholders/tour-03.jpg',
-      '/images/placeholders/tour-03-gallery-1.jpg',
-      '/images/placeholders/tour-03-gallery-2.jpg',
-    ],
+    images: [],
     itinerary: [
       { time: '06:30', title: 'Salida en lancha', description: 'Embarque en el muelle de Tortuguero con chalecos salvavidas.' },
       { time: '08:30', title: 'Canales y fauna', description: 'Navegación lenta para observar caimanes, garzas y monos.' },
@@ -157,11 +145,7 @@ export const DEMO_TOURS: readonly TourSeed[] = [
     durationHours: 8,
     priceUsd: 95,
     maxCapacity: 12,
-    images: [
-      '/images/placeholders/tour-04.jpg',
-      '/images/placeholders/tour-04-gallery-1.jpg',
-      '/images/placeholders/tour-04-gallery-2.jpg',
-    ],
+    images: [],
     itinerary: [
       { time: '07:00', title: 'Salida de Liberia', description: 'Traslado en vehículo 4x4 hacia la entrada del parque.' },
       { time: '08:30', title: 'Sendero a las fumarolas', description: 'Caminata entre vapores y lodo volcánico.' },
@@ -185,11 +169,7 @@ export const DEMO_TOURS: readonly TourSeed[] = [
     durationHours: 6,
     priceUsd: 120,
     maxCapacity: 10,
-    images: [
-      '/images/placeholders/tour-05.jpg',
-      '/images/placeholders/tour-05-gallery-1.jpg',
-      '/images/placeholders/tour-05-gallery-2.jpg',
-    ],
+    images: [],
     itinerary: [
       { time: '07:00', title: 'Briefing de seguridad', description: 'Instrucciones de remada y entrega de equipo en Siquirres.' },
       { time: '08:30', title: 'Primer tramo de rápidos', description: 'Descenso por los rápidos clase III rodeados de selva.' },
@@ -213,11 +193,7 @@ export const DEMO_TOURS: readonly TourSeed[] = [
     durationHours: 8,
     priceUsd: 110,
     maxCapacity: 18,
-    images: [
-      '/images/placeholders/tour-06.jpg',
-      '/images/placeholders/tour-06-gallery-1.jpg',
-      '/images/placeholders/tour-06-gallery-2.jpg',
-    ],
+    images: [],
     itinerary: [
       { time: '08:00', title: 'Embarque en Puntarenas', description: 'Recepción en el muelle y abordaje del catamarán.' },
       { time: '09:30', title: 'Snorkel en el arrecife', description: 'Parada para nadar y observar peces tropicales.' },
@@ -241,11 +217,7 @@ export const DEMO_TOURS: readonly TourSeed[] = [
     durationHours: 4,
     priceUsd: 45,
     maxCapacity: 20,
-    images: [
-      '/images/placeholders/tour-07.jpg',
-      '/images/placeholders/tour-07-gallery-1.jpg',
-      '/images/placeholders/tour-07-gallery-2.jpg',
-    ],
+    images: [],
     itinerary: [
       { time: '09:00', title: 'Bienvenida en la finca', description: 'Recibimiento con bebida de cacao y explicación del tour.' },
       { time: '09:30', title: 'Cosecha y secado', description: 'Recorrido por el cacaotal y demostración del secado.' },
@@ -269,11 +241,7 @@ export const DEMO_TOURS: readonly TourSeed[] = [
     durationHours: 3,
     priceUsd: 35,
     maxCapacity: 25,
-    images: [
-      '/images/placeholders/tour-08.jpg',
-      '/images/placeholders/tour-08-gallery-1.jpg',
-      '/images/placeholders/tour-08-gallery-2.jpg',
-    ],
+    images: [],
     itinerary: [
       { time: '09:00', title: 'Teatro Nacional', description: 'Visita a la fachada y al vestíbulo del teatro.' },
       { time: '10:00', title: 'Plaza de la Cultura', description: 'Recorrido por los edificios civiles y su historia.' },

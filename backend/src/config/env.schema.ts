@@ -36,6 +36,12 @@ export const envSchema = z
     // MongoDB is optional at boot (degraded mode) but required for the app to be useful.
     MONGODB_URI: optionalString,
 
+    // Cloudinary stores tour photos. Optional locally: only an admin upload
+    // fails (with an actionable message) when these are missing.
+    CLOUDINARY_CLOUD_NAME: optionalString,
+    CLOUDINARY_API_KEY: optionalString,
+    CLOUDINARY_API_SECRET: optionalString,
+
     JWT_ACCESS_SECRET: secret,
     JWT_REFRESH_SECRET: secret,
     JWT_ACCESS_TTL: z.preprocess(emptyToUndefined, z.string().default('15m')),
@@ -130,9 +136,26 @@ export const ENV_CATALOG: readonly EnvCatalogEntry[] = [
     source: 'MongoDB Atlas → Cluster → Connect → Drivers (https://cloud.mongodb.com)',
   },
   {
+    name: 'CLOUDINARY_CLOUD_NAME',
+    requirement: 'optional',
+    purpose: 'Cloudinary cloud that stores the tour gallery photos',
+    source: 'Cloudinary Console -> Dashboard -> Cloud name (https://console.cloudinary.com)',
+  },
+  {
+    name: 'CLOUDINARY_API_KEY',
+    requirement: 'optional',
+    purpose: 'Server-side uploads/deletes of tour photos',
+    source: 'Cloudinary Console -> Dashboard -> API Key',
+  },
+  {
+    name: 'CLOUDINARY_API_SECRET',
+    requirement: 'optional',
+    purpose: 'Signs Cloudinary upload/delete requests',
+    source: 'Cloudinary Console -> Dashboard -> API Secret (never expose it to the SPA)',
+  },
+  {
     name: 'JWT_ACCESS_SECRET',
-    requirement: 'production',
-    purpose: 'Signs short-lived access tokens',
+    requirement: 'production',    purpose: 'Signs short-lived access tokens',
     source: 'Generate locally: node -e "console.log(require(\'crypto\').randomBytes(48).toString(\'base64url\'))"',
   },
   {

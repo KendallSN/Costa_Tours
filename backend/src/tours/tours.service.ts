@@ -1,4 +1,9 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import {
   isValidObjectId,
@@ -6,6 +11,7 @@ import {
   type SortOrder,
   type UpdateQuery,
 } from 'mongoose';
+import { CloudinaryService } from '../uploads/cloudinary.service';
 import { CreateTourDto } from './dto/create-tour.dto';
 import { TourQueryDto } from './dto/tour-query.dto';
 import { UpdateTourDto } from './dto/update-tour.dto';
@@ -42,6 +48,9 @@ export function sluginify(value: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
+/** Tour galleries are intentionally small: cards show one photo, detail a few. */
+export const MAX_TOUR_IMAGES = 8;
+
 @Injectable()
 export class ToursService {
   constructor(
@@ -49,6 +58,7 @@ export class ToursService {
     private readonly tourModel: Model<Tour>,
     @InjectModel(Departure.name)
     private readonly departureModel: Model<Departure>,
+    private readonly cloudinary: CloudinaryService,
   ) {}
 
   async list(query: TourQueryDto): Promise<PaginatedTours> {
@@ -192,6 +202,9 @@ export class ToursService {
       priceUsd: original.priceUsd,
       maxCapacity: original.maxCapacity,
       images: original.images,
+      // A duplicate reuses the URLs but must not own the Cloudinary assets:
+      // deleting a photo from the copy would otherwise break the original.
+      imagePublicIds: [],
       itinerary: original.itinerary,
       includes: original.includes,
       excludes: original.excludes,
@@ -209,6 +222,92 @@ export class ToursService {
       throw error;
     }
     return copy;
+  }
+
+  /**
+   * Uploads one photo to Cloudinary and appends it to the tour gallery.
+   * The URL and its public id are stored together so a later removal can
+   * delete the remote asset instead of leaving orphans.
+   */
+  async addImage(id: string, file: Express.Multer.File): Promise<TourDocument> {
+    const tour = await this.findById(id);
+
+    if (tour.images.length >= MAX_TOUR_IMAGES) {
+      throw new BadRequestException(`Un tour admite hasta ${MAX_TOUR_IMAGES} imágenes.`);
+    }
+
+    const uploaded = await this.cloudinary.uploadTourImage(file);
+
+    const updated = await this.tourModel
+      .findByIdAndUpdate(
+        tour._id,
+        { $push: { images: uploaded.url, imagePublicIds: uploaded.publicId } },
+        { new: true, runValidators: true },
+      )
+      .exec();
+
+    if (!updated) {
+      // The tour vanished between the read and the write: do not leave the
+      // freshly uploaded asset orphaned in Cloudinary.
+      await this.cloudinary.destroyImage(uploaded.publicId);
+      throw new NotFoundException('Tour no encontrado');
+    }
+
+    return updated;
+  }
+
+  /**
+   * Removes a gallery photo and, when it was uploaded through this API,
+   * deletes it from Cloudinary too. Only assets that belong to the tour can be
+   * destroyed: the client cannot point Cloudinary at an arbitrary public id.
+   */
+  async removeImage(
+    id: string,
+    target: { publicId?: string; url?: string },
+  ): Promise<TourDocument> {
+    const tour = await this.findById(id);
+
+    let url = target.url ?? null;
+    let publicId = target.publicId ?? null;
+
+    if (!url && !publicId) {
+      throw new BadRequestException('Indica publicId o url de la imagen a quitar.');
+    }
+
+    if (publicId && !url) {
+      const index = tour.imagePublicIds.indexOf(publicId);
+      url = index >= 0 ? (tour.images[index] ?? null) : null;
+    }
+    if (url && !publicId) {
+      const index = tour.images.indexOf(url);
+      publicId = index >= 0 ? (tour.imagePublicIds[index] ?? null) : null;
+    }
+    if (!url && !publicId) {
+      throw new NotFoundException('Esa imagen no pertenece al tour.');
+    }
+
+    const updated = await this.tourModel
+      .findByIdAndUpdate(
+        tour._id,
+        {
+          $pull: {
+            ...(url ? { images: url } : {}),
+            ...(publicId ? { imagePublicIds: publicId } : {}),
+          },
+        },
+        { new: true },
+      )
+      .exec();
+
+    if (!updated) {
+      throw new NotFoundException('Tour no encontrado');
+    }
+
+    if (publicId) {
+      await this.cloudinary.destroyImage(publicId);
+    }
+
+    return updated;
   }
 
   private resolveSort(sort: TourQueryDto['sort']): Record<string, SortOrder> {

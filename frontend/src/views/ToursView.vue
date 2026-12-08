@@ -1,13 +1,21 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue';
+import { useRoute } from 'vue-router';
 import TourCard from '@/components/TourCard.vue';
 import { api } from '@/services/http';
+import {
+  DESTINATION_IMAGES,
+  PHOTO_OVERLAY,
+  photoBackground,
+} from '@/theme/destinations';
 import {
   CATEGORY_LABELS,
   type PaginatedTours,
   type Tour,
   type TourCategory,
 } from '@/types';
+
+const route = useRoute();
 
 const tours = ref<Tour[]>([]);
 const total = ref(0);
@@ -18,10 +26,16 @@ const loading = ref(true);
 const error = ref('');
 
 const search = ref('');
-const category = ref<TourCategory | null>(null);
+const categories = Object.entries(CATEGORY_LABELS) as [TourCategory, string][];
+const initialCategory = route.query.category;
+const category = ref<TourCategory | null>(
+  categories.some(([value]) => value === initialCategory)
+    ? (initialCategory as TourCategory)
+    : null,
+);
 const sort = ref<'relevance' | 'price-asc' | 'price-desc' | 'rating'>('relevance');
 
-const categories = Object.entries(CATEGORY_LABELS) as [TourCategory, string][];
+const bannerStyle = photoBackground(DESTINATION_IMAGES.palmCoast, PHOTO_OVERLAY);
 const sorts = [
   { title: 'Recomendados', value: 'relevance' },
   { title: 'Menor precio', value: 'price-asc' },
@@ -71,14 +85,19 @@ onMounted(() => void load());
 </script>
 
 <template>
-  <v-container class="py-8">
-    <h1 class="text-h4 font-weight-bold mb-1">Nuestros tours</h1>
-    <p class="text-body-2 text-medium-emphasis mb-6">
-      {{ total }} experiencias disponibles en todo Costa Rica.
-    </p>
+  <div>
+    <section class="tours-banner" :style="bannerStyle">
+      <v-container class="py-8 py-md-10">
+        <h1 class="text-h4 font-weight-bold mb-1 text-white">Nuestros tours</h1>
+        <p class="text-body-2 mb-0 banner-subtitle">
+          {{ total }} experiencias disponibles en todo Costa Rica.
+        </p>
+      </v-container>
+    </section>
 
-    <v-card variant="flat" color="surface" class="pa-4 mb-6 filter-card">
-      <v-row dense align="center">
+    <v-container class="py-8">
+      <v-card variant="flat" color="surface" class="pa-4 mb-6 filter-card">
+        <v-row dense align="center">
         <v-col cols="12" md="4">
           <v-text-field
             v-model="search"
@@ -146,11 +165,19 @@ onMounted(() => void load());
     <div v-if="totalPages > 1" class="d-flex justify-center mt-8">
       <v-pagination v-model="page" :length="totalPages" :total-visible="5" />
     </div>
-  </v-container>
+    </v-container>
+  </div>
 </template>
-
 <style scoped>
+.tours-banner {
+  color: #fff;
+  border-radius: 0 0 28px 28px;
+}
+.banner-subtitle {
+  color: rgba(255, 255, 255, 0.86);
+}
 .filter-card {
-  border: 1px solid rgba(15, 118, 110, 0.12);
+  border: 1px solid rgba(11, 107, 75, 0.14);
+  box-shadow: 0 8px 22px rgba(11, 63, 46, 0.06);
 }
 </style>

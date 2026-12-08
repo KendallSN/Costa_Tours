@@ -25,6 +25,7 @@ const router = createRouter({
       name: 'booking',
       component: () => import('@/views/BookingView.vue'),
       props: true,
+      meta: { requiresAuth: true },
     },
     {
       path: '/reserva/:code',
@@ -37,6 +38,12 @@ const router = createRouter({
       name: 'my-bookings',
       component: () => import('@/views/MyBookingsView.vue'),
       meta: { requiresAuth: true },
+    },
+    {
+      path: '/admin',
+      name: 'admin-tours',
+      component: () => import('@/views/AdminToursView.vue'),
+      meta: { requiresAuth: true, requiresAdmin: true },
     },
     {
       path: '/ingresar',
@@ -63,6 +70,12 @@ router.beforeEach((to) => {
     const auth = useAuthStore();
     if (!auth.isAuthenticated) {
       return { name: 'login', query: { redirect: to.fullPath } };
+    }
+  }
+  if (to.meta.requiresAdmin) {
+    const auth = useAuthStore();
+    if (!auth.isAdmin) {
+      return { name: 'home' };
     }
   }
   return true;

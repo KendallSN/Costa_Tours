@@ -19,6 +19,7 @@ export interface Tour {
   priceUsd: number;
   maxCapacity: number;
   images: string[];
+  imagePublicIds?: string[];
   itinerary: ItineraryItem[];
   includes: string[];
   excludes: string[];
@@ -94,8 +95,8 @@ export const CATEGORY_EMOJI: Record<TourCategory, string> = {
 };
 
 export const CATEGORY_GRADIENT: Record<TourCategory, string> = {
-  aventura: 'linear-gradient(135deg, #0F766E 0%, #0EA5E9 100%)',
-  playa: 'linear-gradient(135deg, #0284C7 0%, #38BDF8 100%)',
-  naturaleza: 'linear-gradient(135deg, #166534 0%, #84CC16 100%)',
-  cultura: 'linear-gradient(135deg, #9A3412 0%, #F59E0B 100%)',
+  aventura: 'linear-gradient(135deg, #0B6B4B 0%, #14B8A6 100%)',
+  playa: 'linear-gradient(135deg, #0E7490 0%, #EAB308 100%)',
+  naturaleza: 'linear-gradient(135deg, #14532D 0%, #84CC16 100%)',
+  cultura: 'linear-gradient(135deg, #4D7C0F 0%, #F59E0B 100%)',
 };

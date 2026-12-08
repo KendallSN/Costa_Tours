@@ -1,5 +1,6 @@
 import {
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
   UnauthorizedException,
@@ -70,9 +71,16 @@ export class AuthService {
     return this.issueTokens(user);
   }
 
-  /** One-click login for the two seeded demo accounts. */
+  /**
+   * One-click login for the seeded tourist demo account only. The admin demo
+   * account is intentionally NOT exposed here: it can only be reached through
+   * the normal email/password login.
+   */
   async loginAsDemo(role: UserRole): Promise<AuthResult> {
-    const user = await this.userModel.findOne({ email: DEMO_EMAILS[role], isDemo: true });
+    if (role !== 'customer') {
+      throw new ForbiddenException('Solo la cuenta demo de turista está disponible.');
+    }
+    const user = await this.userModel.findOne({ email: DEMO_EMAILS.customer, isDemo: true });
     if (!user) {
       throw new NotFoundException(
         'La cuenta demo no existe. Ejecuta `npm run seed` para crearla.',
