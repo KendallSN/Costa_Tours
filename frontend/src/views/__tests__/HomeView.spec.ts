@@ -4,7 +4,7 @@ import { createVuetify } from 'vuetify';
 import HomeView from '@/views/HomeView.vue';
 
 describe('HomeView', () => {
-  it('renders the product name', () => {
+  it('renders the hero headline', () => {
     const wrapper = mount(HomeView, {
       global: {
         plugins: [createVuetify()],
@@ -12,6 +12,6 @@ describe('HomeView', () => {
       },
     });
 
-    expect(wrapper.text()).toContain('Pura Vida Tours');
+    expect(wrapper.text()).toContain('Vive Costa Rica');
   });
 });
