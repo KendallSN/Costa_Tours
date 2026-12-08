@@ -27,12 +27,16 @@ const maxGuests = computed(() => selected.value?.available ?? 1);
 const total = computed(() => (tour.value ? tour.value.priceUsd * guests.value : 0));
 const canBook = computed(() => Boolean(selected.value) && guests.value >= 1);
 
-const heroImage = computed(() =>
-  tour.value ? (tour.value.images?.[0] ?? CATEGORY_IMAGE[tour.value.category]) : '',
-);
-const heroStyle = computed(() => photoBackground(heroImage.value, DETAIL_OVERLAY));
-const extraPhotos = computed(() => tour.value?.images?.slice(1) ?? []);
+const galleryPhotos = computed(() => {
+  if (!tour.value) {
+    return [];
+  }
+  return tour.value.images?.length ? tour.value.images : [CATEGORY_IMAGE[tour.value.category]];
+});
 const photoIndex = ref(0);
+const heroStyle = computed(() =>
+  photoBackground(galleryPhotos.value[photoIndex.value] ?? '', DETAIL_OVERLAY),
+);
 
 /** Rotating green/orange tones for the itinerary focus points. */
 const DOT_TONES = ['itinerary-dot--green', 'itinerary-dot--orange', 'itinerary-dot--emerald'];
@@ -42,17 +46,18 @@ function dotTone(index: number): string {
 }
 
 function nextPhoto(): void {
-  if (extraPhotos.value.length < 1) {
+  if (galleryPhotos.value.length < 2) {
     return;
   }
-  photoIndex.value = (photoIndex.value + 1) % extraPhotos.value.length;
+  photoIndex.value = (photoIndex.value + 1) % galleryPhotos.value.length;
 }
 
 function prevPhoto(): void {
-  if (extraPhotos.value.length < 1) {
+  if (galleryPhotos.value.length < 2) {
     return;
   }
-  photoIndex.value = (photoIndex.value - 1 + extraPhotos.value.length) % extraPhotos.value.length;
+  photoIndex.value =
+    (photoIndex.value - 1 + galleryPhotos.value.length) % galleryPhotos.value.length;
 }
 
 const departureItems = computed(() =>
@@ -113,7 +118,7 @@ onMounted(() => void load());
 
 <template>
   <v-container class="pt-10 pb-6">
-    <v-btn variant="text" prepend-icon="mdi-arrow-right" to="/tours" class="mb-4 font-weight-bold">
+    <v-btn variant="text" prepend-icon="mdi-arrow-left" to="/tours" class="mb-4 font-weight-bold">
       Volver a tours
     </v-btn>
 
@@ -127,10 +132,12 @@ onMounted(() => void load());
       <v-row>
         <v-col cols="12" md="8">
           <div
-            class="detail-hero rounded-xl d-flex align-end pa-6 mb-4"
+            class="detail-hero rounded-xl d-flex align-end pa-6 mb-6"
             :style="heroStyle"
+            role="img"
+            :aria-label="`Foto de ${tour.title}`"
           >
-            <div>
+            <div class="detail-hero__content">
               <v-chip color="white" variant="flat" size="small" class="mb-2">
                 {{ CATEGORY_LABELS[tour.category] }}
               </v-chip>
@@ -140,16 +147,8 @@ onMounted(() => void load());
                 ⭐ {{ tour.rating.avg.toFixed(1) }} ({{ tour.rating.count }})
               </div>
             </div>
-          </div>
 
-          <div v-if="extraPhotos.length" class="detail-gallery rounded-xl mb-6">
-            <div
-              class="detail-gallery__viewport"
-              :style="photoBackground(extraPhotos[photoIndex]!)"
-              role="img"
-              :aria-label="`Galería de ${tour.title}, foto ${photoIndex + 1} de ${extraPhotos.length}`"
-            />
-            <template v-if="extraPhotos.length > 1">
+            <template v-if="galleryPhotos.length > 1">
               <v-btn
                 class="detail-gallery__nav detail-gallery__nav--prev"
                 icon="mdi-chevron-left"
@@ -167,7 +166,7 @@ onMounted(() => void load());
                 @click="nextPhoto"
               />
               <div class="detail-gallery__counter">
-                {{ photoIndex + 1 }} / {{ extraPhotos.length }}
+                {{ photoIndex + 1 }} / {{ galleryPhotos.length }}
               </div>
             </template>
           </div>
@@ -275,19 +274,14 @@ onMounted(() => void load());
 <style scoped>
 .detail-hero {
   position: relative;
-  min-height: 240px;
+  min-height: 320px;
   overflow: hidden;
 }
-.detail-gallery {
+.detail-hero__content {
   position: relative;
-  overflow: hidden;
-  background: #0b3f2e;
-}
-.detail-gallery__viewport {
-  height: 280px;
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
+  z-index: 1;
+  max-width: 720px;
+  padding-right: 56px;
 }
 .detail-gallery__nav {
   position: absolute;
