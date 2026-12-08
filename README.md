@@ -1,85 +1,144 @@
-# 🏝️ Pura Vida Tours (DEMO)
+# Pura Vida Tours (DEMO)
 
-![CI](../../actions/workflows/ci.yml/badge.svg)
+> **Demo system.** Bookings and payments are simulated: no real charge or real reservation is made. Data is fictional and visitor bookings are automatically removed after 24 hours.
 
-> **🧪 Sistema de demostración.** Las reservas y los pagos son simulados: no se
-> realiza ningún cargo ni reserva real. Los datos son ficticios y las reservas de
-> visitantes se eliminan automáticamente a las 24 horas.
+A full-stack demo web app for a Costa Rica tour agency. It includes a public tour catalog, a simulated booking flow, demo accounts, an admin tour/image panel, and a NestJS REST API backed by MongoDB.
 
-Sistema completo de una agencia de tours y experiencias en Costa Rica: catálogo
-con disponibilidad y clima, reserva con pago simulado, voucher con QR, correos de
-confirmación, gestión de reservas y panel administrativo con métricas.
+## Final Product
 
-**Stack:** Vue 3 · Vuetify 3 · Pinia · NestJS · MongoDB Atlas · Jest · Vitest · GitHub Actions.
+Pura Vida Tours is a single-page web application (Spanish UI) where users can:
 
----
+- Browse Costa Rica experiences by category (beach, adventure, nature, culture).
+- Open a tour detail page with photo gallery, duration, difficulty, rating, itinerary, includes/excludes, meeting point, and available departures.
+- Sign in with a demo tourist account (or create an account) to book a tour.
+- Complete a **simulated** reservation (test card `4242`) and receive a reservation code.
+- Copy/check the reservation code and view "My reservations".
+- (Admin) access `/admin` to create tours and upload/remove tour images.
 
-## Estado del proyecto
+The backend also exposes Swagger docs and a health endpoint that reports integration status.
 
-| Fase | Alcance | Estado |
+## Technologies & Services
+
+<p>
+  <img src="https://skillicons.dev/icons?i=vue,vite,ts,vuetify,pinia,nodejs,nestjs,mongodb,jest,git,github,githubactions" alt="Tech stack icons" />
+</p>
+
+| Layer | Technology / Service | Use |
 |---|---|---|
-| 1 | Monorepo, tooling, CI, validación de entorno, degradación de MongoDB, `health`, Swagger | ✅ |
-| 2 | Modelos, seed, auth, tours, salidas, reservas con control de concurrencia | ✅ |
-| 3 | Clima, tipo de cambio, correo, QR/.ics, anti-abuso, `health/integrations` real | ⏳ |
-| 4 | Las 6 agregaciones, endpoints de admin, auditoría | ⏳ |
-| 5 | Frontend público: tema, home, catálogo, detalle, flujo de reserva | ✅ |
-| 6 | Mi cuenta, panel admin, pruebas de componentes | 🔄 |
-| 7 | Documentación final, despliegue y checklist de calidad | ⏳ |
+| Frontend | Vue 3 + TypeScript + Vite | SPA with `<script setup>` components |
+| UI | Vuetify 3 + custom CSS | Responsive UI, theme, components |
+| State / Routing | Pinia + Vue Router | Auth/session state and guarded routes |
+| Backend | NestJS 11 (Node.js) | REST API, validation, guards, Swagger |
+| Database | MongoDB Atlas + Mongoose | Tours, departures, users, bookings |
+| Auth | JWT + bcryptjs | Login/register, protected routes, admin role |
+| Images | Cloudinary | Tour gallery upload/delete (admin) |
+| Email | Brevo API (configurable) / console log | Booking confirmation & account-created notification |
+| Docs / Health | Swagger + health endpoint | API docs (`/api/docs`) and integration status |
+| Testing | Vitest + Jest | Frontend and backend tests |
+| CI | GitHub Actions | Lint/typecheck/test workflow |
+| Deploy | Render (single service option) | Backend can serve built frontend (`frontend/dist`) |
 
-## Arranque rápido
+## Main Functionalities
 
-**Opción A — sin credenciales (evaluar la demo al instante).** Usa una MongoDB en
-memoria, siembra los datos y levanta la API; la SPA corre en otra terminal.
+### Public
+- **Home:** hero, featured categories, and highlighted tours.
+- **Tour catalog:** list tours with category filter/search/sort and pagination.
+- **Tour detail:** image carousel, tour info, itinerary, availability, and booking CTA.
+- **Auth:** register, login, demo tourist one-click login; admin login by credentials (admin demo button hidden from UI).
+
+### Booking (Demo)
+- **Protected booking flow:** booking requires an authenticated session.
+- **Availability-aware reservation:** selects departure and guests.
+- **Simulated payment:** only test card ending `4242` is accepted.
+- **Confirmation:** shows reservation code, summary, and copy-code action.
+- **My reservations:** lists reservations for the logged-in user; lookup/cancel supported by API.
+
+### Admin
+- **Admin panel (`/admin`):** create tours and manage tour photos.
+- **Cloudinary gallery:** upload/remove images (stored as URL + public id).
+
+### Backend / Platform
+- **REST API:** versioned under `/api/v1`.
+- **Validation & security basics:** DTO validation, JWT auth guard, role guard, CORS/helmet.
+- **Email notifications:** account creation and booking confirmation (console by default; real send via Brevo when configured).
+- **Health & docs:** `/api/v1/health` and Swagger `/api/docs`.
+- **Single deploy mode:** backend serves `frontend/dist` when present (same-origin SPA + API).
+
+## Quick Start
+
+### Option A — no credentials (local demo)
+Uses in-memory MongoDB, seeds demo data, and starts the API.
 
 ```bash
 npm install
-npm run dev:local        # API + Mongo en memoria + seed (no requiere .env)
-npm run dev:frontend     # en otra terminal: SPA en http://localhost:5173
+npm run dev:local        # API + in-memory Mongo + seed (no .env required)
+npm run dev:frontend     # in another terminal: SPA at http://localhost:5173
 ```
 
-**Opción B — con tu MongoDB Atlas persistente.**
-
+### Option B — with your MongoDB Atlas
 ```bash
 npm install
-npm run check:env        # indica exactamente qué variables faltan y dónde obtenerlas
-npm run seed             # siembra idempotente de datos de demostración
+npm run check:env        # shows missing env vars
+npm run seed             # idempotent demo seed
 npm run dev
 ```
 
-- API: <http://localhost:3001/api/v1>
-- Swagger: <http://localhost:3001/api/docs>
-- SPA: <http://localhost:5173>
+- API: http://localhost:3001/api/v1
+- Swagger: http://localhost:3001/api/docs
+- SPA: http://localhost:5173
 
-Sin `MONGODB_URI` la API arranca igual y `/api/v1/health` explica qué falta. Es
-deliberado: el proyecto tiene que poder evaluarse sin credenciales.
+## Demo Accounts
 
-### Fotos de tours (Cloudinary)
+- Tourist (visible demo login): `turista@puravida.demo` / `Demo1234!`
+- Admin (manual login): `admin@puravida.demo` / `Demo1234!`
 
-Las imágenes del catálogo viven en Cloudinary, no en el repositorio. Un
-administrador puede crearlas y subirlas/quitarles fotos desde **/admin** (login
-demo `admin@puravida.demo` / `Demo1234!`). Si faltan las credenciales
-(`CLOUDINARY_*`), la app funciona igual: los tours sin foto propia muestran la
-imagen de categoría incluida como respaldo. Detalle en
-[Configuración externa](docs/CONFIGURACION_EXTERNA.md).
+## Email (optional)
+
+Default is `MAIL_PROVIDER=console` (emails are printed to API logs).
+
+For real email with Brevo, set in `backend/.env`:
+
+```env
+MAIL_PROVIDER=brevo
+MAIL_API_KEY=your_brevo_api_key
+MAIL_FROM="Pura Vida Tours <verified-sender@yourdomain.com>"
+FRONTEND_URL=http://localhost:5173
+```
+
+Restart the backend after changing `.env`.
+
+## Render (single deploy)
+
+- **Build Command**
+  ```bash
+  npm install && npm run build -w frontend && npm run build -w backend
+  ```
+- **Start Command**
+  ```bash
+  npm run start:prod -w backend
+  ```
 
 ## Scripts
 
-| Comando | Qué hace |
+| Command | Description |
 |---|---|
-| `npm run dev` | Levanta API y SPA en paralelo |
-| `npm run dev:local` | API con MongoDB en memoria + seed (sin `.env`) |
-| `npm run dev:frontend` | Solo la SPA (útil junto a `dev:local`) |
-| `npm run seed` | Siembra idempotente de datos de demostración |
-| `npm run build` | Compila ambos proyectos |
-| `npm run lint` | ESLint estricto en ambos workspaces |
-| `npm run typecheck` | TypeScript sin emitir |
+| `npm run dev` | Run API + SPA in parallel |
+| `npm run dev:local` | API with in-memory MongoDB + seed |
+| `npm run dev:frontend` | SPA only |
+| `npm run seed` | Idempotent demo seed |
+| `npm run build` | Build both workspaces |
+| `npm run lint` | Lint both workspaces |
+| `npm run typecheck` | TypeScript checks |
 | `npm run test` | Jest + Vitest |
-| `npm run test:cov` | Igual, con cobertura |
-| `npm run check:env` | Valida variables de entorno |
+| `npm run check:env` | Validate env configuration |
 
-## Documentación
+## Docs
 
-- [Arquitectura](docs/ARQUITECTURA.md)
-- [Decisiones técnicas (ADR)](docs/DECISIONES.md)
-- [Configuración externa paso a paso](docs/CONFIGURACION_EXTERNA.md)
-- [Contribuir](CONTRIBUTING.md)
+- [Architecture](docs/ARQUITECTURA.md)
+- [Technical decisions](docs/DECISIONES.md)
+- [External setup](docs/CONFIGURACION_EXTERNA.md)
+- [Contributing](CONTRIBUTING.md)
+
+## License
+
+Private/demo project.
