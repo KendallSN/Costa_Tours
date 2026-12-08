@@ -3,6 +3,7 @@ import { createPinia } from 'pinia';
 import vuetify from './plugins/vuetify';
 import router from './router';
 import App from './App.vue';
+import '@mdi/font/css/materialdesignicons.css';
 import 'vuetify/styles';
 import './styles/main.css';
 

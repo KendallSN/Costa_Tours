@@ -11,6 +11,7 @@ import { AuditService } from '../audit/audit.service';
 import type { AuthenticatedUser } from '../auth/types/authenticated-user';
 import type { BookingStatus, Currency } from '../common/enums';
 import { env } from '../config/load-env';
+import { MailService } from '../mail/mail.service';
 import { startOfUtcDay } from '../tours/departure-date';
 import { Departure, type DepartureDocument } from '../tours/schemas/departure.schema';
 import { Tour, type TourDocument } from '../tours/schemas/tour.schema';
@@ -46,6 +47,7 @@ export class BookingsService {
     @InjectModel(Tour.name) private readonly tourModel: Model<Tour>,
     @InjectModel(Departure.name) private readonly departureModel: Model<Departure>,
     private readonly audit: AuditService,
+    private readonly mailService: MailService,
   ) {}
 
   /**
@@ -126,6 +128,11 @@ export class BookingsService {
         entityId: booking._id,
         diff: { code: booking.code, guests: booking.guests, totalUsd },
       });
+
+      const emailSent = await this.notifyBookingCreated(booking, tour, reserved);
+      if (emailSent) {
+        booking.emailSent = true;
+      }
 
       return this.toView(booking, tour, reserved);
     } catch (error) {
@@ -211,6 +218,45 @@ export class BookingsService {
     });
 
     return this.toView(booking);
+  }
+
+  private async notifyBookingCreated(
+    booking: BookingDocument,
+    tour: TourDocument,
+    departure: DepartureDocument,
+  ): Promise<boolean> {
+    const date = departure.date.toLocaleDateString('es-CR', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC',
+    });
+
+    try {
+      await this.mailService.send({
+        to: booking.contactEmail,
+        subject: `Reserva confirmada ${booking.code} - ${tour.title}`,
+        text: [
+          '¡Tu reserva fue confirmada! (Pura Vida Tours - DEMO)',
+          '',
+          `Código de reserva: ${booking.code}`,
+          `Tour: ${tour.title}`,
+          `Fecha: ${date}`,
+          `Personas: ${booking.guests}`,
+          `Total: $${booking.totalUsd} ${booking.currency}`,
+          `Punto de encuentro: ${tour.meetingPoint.address}`,
+          `Correo de contacto: ${booking.contactEmail}`,
+          '',
+          'Pago simulado: no se realizó ningún cargo real.',
+          `Puedes consultar tu reserva con tu código y correo en: ${env.FRONTEND_URL}/reserva/${booking.code}`,
+        ].join('\n'),
+      });
+      await this.bookingModel.updateOne({ _id: booking._id }, { $set: { emailSent: true } });
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   private async createWithUniqueCode(

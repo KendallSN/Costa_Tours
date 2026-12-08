@@ -11,6 +11,7 @@ import { compare, hash } from 'bcryptjs';
 import { Model } from 'mongoose';
 import type { UserRole } from '../common/enums';
 import { env } from '../config/load-env';
+import { MailService } from '../mail/mail.service';
 import { User, type UserDocument } from '../users/schemas/user.schema';
 import type { LoginDto } from './dto/login.dto';
 import type { RegisterDto } from './dto/register.dto';
@@ -42,6 +43,7 @@ export class AuthService {
   constructor(
     @InjectModel(User.name) private readonly userModel: Model<User>,
     private readonly jwtService: JwtService,
+    private readonly mailService: MailService,
   ) {}
 
   async register(dto: RegisterDto): Promise<AuthResult> {
@@ -57,6 +59,23 @@ export class AuthService {
       role: 'customer',
       isDemo: false,
     });
+
+    void this.mailService
+      .send({
+        to: created.email,
+        subject: 'Tu cuenta en Pura Vida Tours fue creada',
+        text: [
+          `Hola ${created.name},`,
+          '',
+          'Tu cuenta en Pura Vida Tours (DEMO) fue creada correctamente.',
+          'Ya puedes iniciar sesión y reservar tours.',
+          '',
+          'Si no creaste esta cuenta, puedes ignorar este mensaje.',
+          '',
+          'Pura Vida Tours (DEMO) - pago simulado, sin cargos reales.',
+        ].join('\n'),
+      })
+      .catch(() => undefined);
 
     return this.issueTokens(created);
   }

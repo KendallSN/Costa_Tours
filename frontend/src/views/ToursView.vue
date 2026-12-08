@@ -87,7 +87,7 @@ onMounted(() => void load());
 <template>
   <div>
     <section class="tours-banner" :style="bannerStyle">
-      <v-container class="py-8 py-md-10">
+      <v-container class="pt-14 pt-md-16 pb-8 pb-md-10">
         <h1 class="text-h4 font-weight-bold mb-1 text-white">Nuestros tours</h1>
         <p class="text-body-2 mb-0 banner-subtitle">
           {{ total }} experiencias disponibles en todo Costa Rica.

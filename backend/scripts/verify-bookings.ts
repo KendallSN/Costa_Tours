@@ -16,8 +16,10 @@ import { Departure, DepartureSchema } from '../src/tours/schemas/departure.schem
 import { Booking, BookingSchema } from '../src/bookings/schemas/booking.schema';
 import { BookingsService } from '../src/bookings/bookings.service';
 import type { CreateBookingDto } from '../src/bookings/dto/create-booking.dto';
+import type { MailService } from '../src/mail/mail.service';
 
 const auditStub = { log: async (): Promise<void> => undefined } as unknown as AuditService;
+const mailStub = { send: async (): Promise<void> => undefined } as unknown as MailService;
 
 const daysFromNow = (days: number): Date => {
   const date = new Date();
@@ -35,7 +37,7 @@ async function main(): Promise<void> {
   const bookingModel = mongoose.model(Booking.name, BookingSchema) as Model<Booking>;
   await Promise.all([tourModel.syncIndexes(), departureModel.syncIndexes(), bookingModel.syncIndexes()]);
 
-  const service = new BookingsService(bookingModel, tourModel, departureModel, auditStub);
+  const service = new BookingsService(bookingModel, tourModel, departureModel, auditStub, mailStub);
 
   async function seedTourAndDeparture(options: {
     capacity: number;

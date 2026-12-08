@@ -11,6 +11,7 @@ import { env } from './config/load-env';
 import { envSchema } from './config/env.schema';
 import { DatabaseModule } from './database/database.module';
 import { HealthModule } from './health/health.module';
+import { MailModule } from './mail/mail.module';
 import { ToursModule } from './tours/tours.module';
 import { UsersModule } from './users/users.module';
 
@@ -29,6 +30,7 @@ import { UsersModule } from './users/users.module';
     }),
     DatabaseModule.forRoot(),
     HealthModule,
+    MailModule,
     AuditModule,
     AuthModule,
     UsersModule,

@@ -14,7 +14,26 @@ const email = ref('');
 const loading = ref(false);
 const error = ref('');
 
-const isConfirmed = computed(() => booking.value?.status !== 'cancelada');
+const isConfirmed = computed(
+  () => Boolean(booking.value) && booking.value?.status !== 'cancelada',
+);
+
+const copied = ref(false);
+
+async function copyCode(): Promise<void> {
+  if (!booking.value) {
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(booking.value.code);
+    copied.value = true;
+    window.setTimeout(() => {
+      copied.value = false;
+    }, 1800);
+  } catch {
+    copied.value = false;
+  }
+}
 
 function formatDate(value?: string | null): string {
   if (!value) {
@@ -54,8 +73,18 @@ async function lookup(): Promise<void> {
       class="pa-6 text-center mx-auto confirm-card"
       :style="{ borderTopColor: isConfirmed ? '#15803d' : '#c2410c' }"
     >
-      <v-avatar :color="isConfirmed ? 'success' : 'warning'" size="72" class="mb-4">
-        <v-icon :icon="isConfirmed ? 'mdi-check' : 'mdi-close'" size="40" color="white" />
+      <v-avatar
+        :color="isConfirmed ? 'success' : 'warning'"
+        size="72"
+        class="mb-4"
+        :class="{ 'confirm-avatar': isConfirmed }"
+      >
+        <v-icon
+          :icon="isConfirmed ? 'mdi-check-circle' : 'mdi-close'"
+          size="40"
+          color="white"
+          :class="{ 'confirm-icon': isConfirmed }"
+        />
       </v-avatar>
       <h1
         class="text-h5 font-weight-bold mb-1"
@@ -63,43 +92,55 @@ async function lookup(): Promise<void> {
       >
         {{ isConfirmed ? '¡Reserva confirmada!' : 'Reserva cancelada' }}
       </h1>
-      <p class="text-medium-emphasis mb-6">
+      <p class="confirm-subtitle mb-6">
         Guarda tu código para consultar la reserva cuando quieras.
       </p>
 
-      <v-sheet
-        class="d-inline-flex align-center ga-2 px-6 py-3 rounded-lg bg-primary text-white mb-6 code-sheet"
-      >
-        <span class="text-caption">Código</span>
-        <span class="text-h5 font-weight-bold letter-spaced">{{ booking.code }}</span>
-      </v-sheet>
+      <div class="d-flex flex-column align-center mb-6">
+        <v-sheet
+          class="d-inline-flex align-center ga-2 px-6 py-3 rounded-lg bg-primary text-white code-sheet"
+        >
+          <span class="text-caption">Código</span>
+          <span class="text-h5 font-weight-bold letter-spaced">{{ booking.code }}</span>
+        </v-sheet>
+        <v-btn
+          class="mt-3 copy-btn"
+          :color="copied ? 'success' : 'warning'"
+          :variant="copied ? 'flat' : 'outlined'"
+          :prepend-icon="copied ? 'mdi-check' : 'mdi-content-copy'"
+          size="small"
+          @click="copyCode"
+        >
+          {{ copied ? 'Código copiado' : 'Copiar código' }}
+        </v-btn>
+      </div>
 
-      <v-table density="comfortable" class="text-start mb-4">
+      <v-table density="comfortable" class="text-start mb-4 confirm-table">
         <tbody>
-          <tr>
-            <td class="text-medium-emphasis">Tour</td>
-            <td class="text-end font-weight-bold">{{ booking.tour?.title }}</td>
+          <tr class="confirm-row">
+            <td class="detail-label">Tour</td>
+            <td class="text-end detail-value">{{ booking.tour?.title }}</td>
           </tr>
-          <tr>
-            <td class="text-medium-emphasis">Fecha</td>
-            <td class="text-end">{{ formatDate(booking.departure?.date) }}</td>
+          <tr class="confirm-row">
+            <td class="detail-label">Fecha</td>
+            <td class="text-end detail-value">{{ formatDate(booking.departure?.date) }}</td>
           </tr>
-          <tr>
-            <td class="text-medium-emphasis">Personas</td>
-            <td class="text-end">{{ booking.guests }}</td>
+          <tr class="confirm-row">
+            <td class="detail-label">Personas</td>
+            <td class="text-end detail-value">{{ booking.guests }}</td>
           </tr>
-          <tr>
-            <td class="text-medium-emphasis">Total</td>
-            <td class="text-end font-weight-bold summary-total">${{ booking.totalUsd }}</td>
+          <tr class="confirm-row">
+            <td class="detail-label">Total</td>
+            <td class="text-end detail-value summary-total">${{ booking.totalUsd }}</td>
           </tr>
-          <tr>
-            <td class="text-medium-emphasis">Estado</td>
+          <tr class="confirm-row">
+            <td class="detail-label">Estado</td>
             <td class="text-end">
               <v-chip
                 :color="isConfirmed ? 'success' : 'warning'"
                 size="small"
                 variant="flat"
-                class="text-capitalize"
+                class="text-capitalize font-weight-bold"
               >
                 {{ booking.status }}
               </v-chip>
@@ -113,8 +154,12 @@ async function lookup(): Promise<void> {
       </v-alert>
 
       <div class="d-flex flex-wrap justify-center ga-3 mt-6">
-        <v-btn to="/tours" color="primary" variant="flat">Explorar más tours</v-btn>
-        <v-btn to="/mis-reservas" variant="outlined" color="warning">Mis reservas</v-btn>
+        <v-btn to="/tours" color="primary" variant="flat" class="action-btn">
+          Explorar más tours
+        </v-btn>
+        <v-btn to="/mis-reservas" variant="outlined" color="warning" class="action-btn">
+          Mis reservas
+        </v-btn>
       </div>
     </v-card>
 
@@ -145,10 +190,85 @@ async function lookup(): Promise<void> {
   max-width: 640px;
   border-top: 4px solid;
 }
+.confirm-subtitle {
+  color: #1f2937;
+  font-size: 1rem;
+  font-weight: 500;
+}
+.confirm-icon {
+  animation: check-pop 3.6s ease-in-out infinite;
+  transform-origin: center;
+}
+@keyframes check-pop {
+  0%,
+  72%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+  8% {
+    transform: scale(1.28) rotate(-10deg);
+  }
+  24% {
+    transform: scale(1.28) rotate(360deg);
+  }
+  36% {
+    transform: scale(1) rotate(360deg);
+  }
+}
 .code-sheet {
   border: 2px solid #eab308;
 }
+.copy-btn {
+  text-transform: none;
+  font-weight: 700;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    border-color 0.18s ease;
+}
+.copy-btn:hover {
+  background: #eab308 !important;
+  color: #0b3f2e !important;
+  border-color: #eab308 !important;
+}
+.confirm-table {
+  border-top: 1px solid rgba(11, 107, 75, 0.12);
+}
+.detail-label {
+  color: #374151;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+.detail-value {
+  color: #111827;
+  font-weight: 700;
+  font-size: 1rem;
+}
+.confirm-row {
+  transition: background-color 0.18s ease;
+}
+.confirm-row:hover {
+  background: rgba(234, 179, 8, 0.1);
+}
 .summary-total {
   color: #c2410c;
+  font-size: 1.1rem;
+}
+.action-btn {
+  text-transform: none;
+  font-weight: 700;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    border-color 0.18s ease;
+}
+.action-btn.v-btn--variant-flat:hover {
+  background: #eab308 !important;
+  color: #0b3f2e !important;
+}
+.action-btn.v-btn--variant-outlined:hover {
+  background: #eab308 !important;
+  color: #0b3f2e !important;
+  border-color: #eab308 !important;
 }
 </style>

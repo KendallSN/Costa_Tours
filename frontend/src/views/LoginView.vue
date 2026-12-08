@@ -77,7 +77,7 @@ function fillDemo(): void {
 </script>
 
 <template>
-  <v-container class="py-10" max-width="980">
+  <v-container class="py-10 login-page" max-width="980">
     <v-row align="center" justify="center">
       <v-col cols="12" md="5">
         <div
@@ -195,6 +195,11 @@ function fillDemo(): void {
 </template>
 
 <style scoped>
+.login-page {
+  min-height: calc(100vh - 120px);
+  display: flex;
+  align-items: center;
+}
 .login-hero {
   box-shadow: 0 18px 40px rgba(11, 63, 46, 0.22);
 }
